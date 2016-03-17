@@ -1,0 +1,14 @@
+# ignore all make dependency files and linux object binaries
+*.d
+*.o
+# ignore all the windows binaries - they shouldn't be committed! 
+Debug/
+Release/
+*.ncb
+*.opt
+*.plg
+*.suo
+*.user
+*.aps
+*.clw
+out

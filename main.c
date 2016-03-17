@@ -1,0 +1,126 @@
+#ifdef WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <winerror.h>
+
+#if defined(_MSC_VER) && _MSC_VER < 1400 /* FS: VS2005 Compatibility */
+#include <winwrap.h>
+#endif
+
+#endif
+
+/* Prototypes */
+int ROM_Size (char *romfile);
+int Calculate_ROM_Size (int romsize);
+
+/* Globals */
+FILE *f;
+
+int ROM_Size (char *romfile)
+{
+	int x = 0;
+
+	f = fopen(romfile, "rb+");
+
+	if(!f)
+		printf("Error: Couldn't find %s\n", romfile);
+
+	fseek(f, 0, SEEK_END);
+	x = ftell(f);
+
+	printf("Size of ROM: %i bytes\n", x);
+
+	return x;
+}
+
+int Calculate_ROM_Size (int romsize)
+{
+	int overdump = 0;
+	int i = 0;
+
+	/* FS: First, let's check and see if it's already a valid size. */
+	switch(romsize)
+	{
+		case 65536:
+		case 32768:
+		case 16384:
+		case 8196:
+		case 4096:
+			i = romsize;
+			printf("ROM is already a valid size of %iKB.  Aborting patching process.\n", i/1024);
+			return i;
+	}
+
+	if (romsize > 65536) /* FS: No ROMs exist greatar than 64KB.  Also unsure if Vectrex properly supports ROMs larger than this */
+	{
+		printf("Error: ROM size greater than 64KB!\n");
+		return 0;
+	}
+	else if (romsize > 32768)
+	{
+		printf("Padding ROM to 64KB\n");
+		overdump = 65536 - romsize;
+	}
+	else if (romsize > 16384)
+	{
+		printf("Padding ROM to 32KB\n");
+		overdump = 32768 - romsize;
+	}
+	else if (romsize > 8196)
+	{
+		printf("Padding ROM to 16KB\n");
+		overdump = 16384 - romsize;
+	}
+	else if (romsize > 4096)
+	{
+		printf("Padding ROM to 8KB\n");
+		overdump = 8196 - romsize;
+	}
+	else
+	{
+		printf("Padding ROM to 4KB\n");
+		overdump = 4096 - romsize;
+	}
+
+	for(i = 0; i < overdump; i++)
+	{
+		if (fputc(0, f) == EOF)
+		{
+			printf("Error writing to file!\n");
+			return i;
+		}
+	}
+
+	fflush(f);
+	printf("Padded %i bytes\n", i);
+	return i;
+}
+
+int main (int argc, char **argv)
+{
+	int romsize = 0;
+
+	printf("*** Vectrex ROM Overdumper ***\n");
+	printf("*** For use with the Mateos Vectrex Rewritable Multigame Cartridge ***\n");
+	printf("Coded by [HCI]Mara'akate -- http://dk.toastednet.org.\n\n");
+
+	if (argc == 2)
+	{
+		printf("File to process: %s\n", argv[1]);
+		romsize = ROM_Size(argv[1]);
+
+		if(romsize)
+		{
+			Calculate_ROM_Size(romsize);
+		}
+		fclose(f);
+	}
+	else
+	{
+		printf("Usage: vecover.exe game.bin\n");
+	}
+
+	return 0;
+}
