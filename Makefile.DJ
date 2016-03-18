@@ -1,0 +1,34 @@
+CC   = gcc
+STRIP= strip
+
+CFLAGS  = -g -Wall -Werror -O2
+LDFLAGS =
+LIBS    = -lc -lgcc -lm
+EXE     = vecover.exe
+
+
+# not too sophisticated dependency
+VECOVER = main.o
+
+
+REMOVEOBJS = rm -f *.o
+
+OBJECTS = $(VECOVER)
+
+all:     vecover
+
+clean:
+	$(REMOVEOBJS)
+
+realclean:
+	$(REMOVEOBJS)
+	rm -f *.exe
+
+vecover: $(OBJECTS)
+	$(CC) $(OBJECTS) $(LDFLAGS) $(LIBS) -o $(EXE)
+
+DO_AS=$(CC) -x assembler-with-cpp
+
+%.o : %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
