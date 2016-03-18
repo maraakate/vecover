@@ -12,11 +12,33 @@
 #endif
 
 /* Prototypes */
+int ROM_CheckHeader (void);
 int ROM_Size (char *romfile);
 int Calculate_ROM_Size (int romsize);
 
 /* Globals */
 FILE *f;
+
+int ROM_CheckHeader (void)
+{
+	int i = 0;
+	char header[5];
+
+	for (i = 0; i < 5; i++)
+		header[i] = (char)fgetc(f);
+
+	header[5] = '\0';
+
+	if(!strcmp("g GCE", header))
+	{
+//		printf("Header: %s\n", header);
+		return 1;
+	}
+	else
+	{
+		return 0;
+	}
+}
 
 int ROM_Size (char *romfile)
 {
@@ -25,7 +47,16 @@ int ROM_Size (char *romfile)
 	f = fopen(romfile, "rb+");
 
 	if(!f)
+	{
 		printf("Error: Couldn't find %s\n", romfile);
+		return 0;
+	}
+
+	if(!ROM_CheckHeader())
+	{
+		printf("Error: Invalid header!  Aborting patching process.\n");
+		return 0;
+	}
 
 	fseek(f, 0, SEEK_END);
 	x = ftell(f);
